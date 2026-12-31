@@ -8,7 +8,7 @@ const dist = path.join(root, 'dist');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const ids = vm.runInNewContext(read('fortunes.js') + '\nfortunes.map(slip => slip.id)');
 const files = new Set([
-  'index.html', 'style.css', 'app.js', 'fortunes.js', 'share.js', 'card.js',
+  'index.html', 'style.css', 'app.js', 'fortunes.js', 'links.js', 'share.js', 'card.js',
   ...['draw.mp3', 'icon.png', 'maru-heavy.woff2', 'maru.woff2', 'neko.webp', 'ogp.jpg',
     'paw.svg', 'shrine-portrait.webp', 'shrine.webp', 'smile.webp', 'title.webp',
     'yuji.woff2', 'yujisyuku-OFL.txt', 'zenmarugothic-OFL.txt'].map(name => 'assets/' + name),

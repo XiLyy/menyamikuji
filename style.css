@@ -997,3 +997,119 @@ dialog p { margin: 1em 0; line-height: 1.85; font-size: 15px; }
   .shared-page .small-logo { width: min(30vw, 38svh); }
   .shared-page .again { margin-top: .7em; width: auto; padding-inline: 2em; }
 }
+
+/* Native sharing on phones, plus explicit links for browsers without a sheet. */
+#pageShare { margin-right: auto; }
+#quickShare { flex: .75; }
+#quickShare .icon { color: var(--brick); }
+#links { width: min(430px, 94vw); }
+#links .dialog-inner { padding: 22px clamp(16px, 5vw, 26px) 20px; }
+#linksTitle { margin: 0 27px 17px; font-size: clamp(16px, 4.7vw, 21px); }
+#linkCover img { display: block; width: 100%; height: auto; background: #fff4dd; border-radius: 12px; box-shadow: 0 2px 6px #6234151c; }
+.links-actions { display: flex; margin-top: 15px; gap: 10px; }
+.links-actions .pill {
+  color: white;
+  box-shadow: 0 3px 7px #8d401621;
+  flex: 1;
+  min-height: 46px;
+  font-size: clamp(14px, 4vw, 16px);
+  padding-inline: 5px;
+  border: 0;
+}
+#shareLine { background: #077639; }
+#shareX { background: #35251e; }
+#shareX .icon { color: white; width: 1.1em; height: 1.1em; }
+.link-field { margin-top: 10px; }
+#linkValue {
+  display: block;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 12px 0 6px;
+  font-size: 14px;
+  color: #873d26;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+#linkCopy { width: 100%; min-height: 46px; }
+#linkStatus { font-size: 13px; line-height: 1.6; margin: 4px 0 0; color: var(--muted); }
+#linkStatus:empty { margin: 0; }
+#postImage, #linkCover img, #savedCard { -webkit-touch-callout: default; user-select: auto; }
+#postURL { padding-block: 3px; }
+#postText { scroll-margin: 8px; }
+#copyURL { height: 44px; }
+@media (max-width: 620px), (pointer: coarse) {
+  .tools .pill { min-height: 44px; }
+  .tools .round { width: 44px; height: 44px; }
+  #post, #links {
+    --edge: max(8px, var(--safe-bottom));
+    margin: auto auto var(--edge);
+    max-height: calc(100dvh - var(--edge) - max(8px, var(--safe-top)));
+    scrollbar-width: thin;
+  }
+  #post .close, #links .close { top: 9px; right: 9px; }
+  #post .dialog-inner { padding-top: 17px; padding-bottom: 20px; }
+  #post .post-tools { gap: 1px; }
+  #copyImage { min-height: 44px; }
+  #postText { font-size: 16px; max-height: min(12.8em, 34dvh); }
+  .post-media { padding-block: 10px; }
+  #postTitle { margin-bottom: 13px; }
+}
+@media (max-width: 480px) {
+  #result .actions { gap: 7px; }
+  #result .actions .pill { padding-inline: .32em; gap: .3em; }
+  #quickShare { flex: .77; }
+}
+@media (max-width: 359px) {
+  .tools .pill:not(.round) { padding-inline: 9px; }
+  #result .actions .pill { font-size: 12.5px; }
+  .post-label { font-size: 14px; }
+  #post .text-button { font-size: 12.5px; }
+}
+@media (max-height: 730px) and (max-width: 620px) {
+  #post .dialog-inner { padding-block: 14px 16px; }
+  #postTitle { margin-bottom: 8px; }
+  .post-preview { width: min(38%, 94px); }
+  #postStatus { margin-block: 6px; }
+  #nativeShare:not([hidden]) + #openX { margin-top: 7px; }
+}
+@media (max-height: 760px) and (max-width: 620px), (max-height: 520px) {
+  .shared-page #pageShare { width: 44px; height: 44px; padding: 0; }
+  .shared-page #pageShare span { display: none; }
+}
+@media (max-width: 620px) and (max-height: 615px) {
+  #post .dialog-inner { padding: 12px 16px; }
+  #postTitle { margin-bottom: 5px; }
+  #post .post-media { padding-block: 4px; }
+  .post-preview { width: min(37%, 78px); }
+  #postRank { margin: 0; }
+  #postText { max-height: 5.75em; }
+  #postStatus { margin-block: 5px; line-height: 1.45; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) {
+  #post { width: min(720px, 94vw); }
+  #post .dialog-inner {
+    display: grid;
+    grid-template-columns: minmax(155px, 32%) minmax(0, 1fr);
+    padding: 12px 18px 16px;
+    align-items: center;
+    gap: 0 20px;
+  }
+  #postTitle { grid-column: 1/-1; margin: 2px 0 4px; }
+  #post .post-media {
+    grid-row: 2/8;
+    grid-column: 1;
+    flex-direction: column;
+    border: none;
+    gap: 7px;
+    padding: 0;
+  }
+  .post-preview { width: min(72%, 105px); }
+  .post-tools { gap: 0; }
+  #postRank { margin-bottom: 4px; }
+  #postText { max-height: 6.5em; }
+  #postStatus { margin-block: 5px; }
+  #postTitle, #postStatus { font-size: 14px; }
+  #nativeShare:not([hidden]) + #openX { margin-top: 5px; }
+  #linkCover { display: none; }
+}

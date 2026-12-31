@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const base = read('index.html').match(/<meta property="og:url" content="([^"]+)"/)[1];
 const { slips, buildPost, tweetLink } = vm.runInNewContext(
-  read('fortunes.js') + '\n' + read('share.js') + '\n({ slips: fortunes, buildPost, tweetLink })', { URL }
+  read('fortunes.js') + '\n' + read('links.js') + '\n' + read('share.js') + '\n({ slips: fortunes, buildPost, tweetLink })', { URL }
 );
 
 test('X answers and results keep distinct copy and the same public slip URL', () => {
@@ -64,7 +64,9 @@ test('All static pages expose the right image and slip without running scripts',
       slip.action.topic, slip.action.tag, slip.action.ending]) {
       assert.ok(page.includes(value), dir + ' ' + value);
     }
-    assert.doesNotMatch(page, /<script\b|<textarea\b|localStorage|intent\/tweet/);
+    assert.equal(page.match(/<script\b/g)?.length, 1);
+    assert.ok(page.includes('src="../../links.js"'));
+    assert.doesNotMatch(page, /<textarea\b|localStorage|intent\/tweet|src="[^"]*app\.js"/);
     const image = fs.readFileSync(path.join(__dirname, '..', dir, 'card.jpg'));
     assert.equal(image.readUInt16BE(0), 0xffd8);
     assert.ok(image.length < 5 * 1024 * 1024);
@@ -108,4 +110,51 @@ test('Home and every result use the Workers domain and exactly one canonical car
     assert.equal(bytes.readUInt16BE(0), 0xffd8);
     assert.ok(bytes.length < 5 * 1024 * 1024);
   }
+});
+
+test('LINE and the system sheet keep the caption and a single public link together', () => {
+  const { lineLink, textWithLink } = vm.runInNewContext(
+    read('links.js') + '\n({ lineLink, textWithLink })', { URL }
+  );
+  const posts = [{ text: '初夢 & お正月！\n#めにゃみくじ + 100%', url: base }];
+  for (const slip of slips) {
+    posts.push(buildPost(slip, false, base));
+    if (slip.action.draft) posts.push(buildPost(slip, true, base));
+  }
+  for (const post of posts) {
+    const line = new URL(lineLink(post));
+    assert.equal(line.origin + line.pathname, 'https://line.me/R/share');
+    assert.deepEqual(line.searchParams.getAll('text'), [post.text + '\n' + post.url]);
+    assert.equal(line.hash, '');
+    assert.equal(textWithLink(post), line.searchParams.get('text'));
+  }
+  assert.equal(textWithLink({ text: '  ', url: base }), base);
+});
+
+test('Mobile share detects ignored files, honours cancellation and handles denied access', async () => {
+  const navigator = {};
+  const { supportsShare, sendToDevice } = vm.runInNewContext(
+    read('links.js') + '\n({ supportsShare, sendToDevice })', { navigator, URL }
+  );
+  const link = { text: 'めにゃみくじ', url: base };
+  const photo = { files: [{ type: 'image/png' }], text: link.text + '\n' + base };
+  const calls = [];
+  assert.equal(await sendToDevice(link), false);
+  navigator.share = data => calls.push(data);
+  assert.equal(supportsShare(photo), false);
+  const result = sendToDevice(link);
+  assert.deepEqual(calls, [link], 'the device sheet must open during the tap');
+  assert.equal(await result, true);
+  navigator.canShare = data => Boolean(data.text || data.url);
+  assert.equal(await sendToDevice(photo), false);
+  assert.deepEqual(calls, [link]);
+  navigator.canShare = () => true;
+  assert.equal(await sendToDevice(photo), true);
+  assert.deepEqual(calls, [link, photo]);
+  navigator.share = async () => { throw new DOMException('Cancelled', 'AbortError'); };
+  assert.equal(await sendToDevice(photo), true, 'do not open another dialog after cancel');
+  navigator.share = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  assert.equal(await sendToDevice(link), false);
+  navigator.canShare = () => { throw new Error('API unavailable'); };
+  assert.equal(supportsShare(photo), false);
 });

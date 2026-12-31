@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="fortunes.js"></script>
   <script defer src="card.js"></script>
+  <script defer src="links.js"></script>
   <script defer src="share.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -93,6 +94,7 @@
 
   <div id="site">
     <nav class="tools" aria-label="メニュー">
+      <button type="button" id="pageShare" class="pill" aria-label="めにゃみくじをシェア" hidden><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span>シェア</span></button>
       <button type="button" id="home" class="pill" hidden><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>トップ</button>
       <button type="button" id="audioToggle" class="pill round" aria-label="効果音" aria-pressed="false" title="効果音をオンにする">
         <svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg>
@@ -151,7 +153,8 @@
         </article>
         <div class="actions">
           <button type="button" class="pill" id="save"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>画像を保存</button>
-          <a id="share" class="pill" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-label="Xで結果をシェア" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>で結果をシェア</a>
+          <a id="share" class="pill" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア（おみくじの結果）" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>でシェア</a>
+          <button type="button" class="pill" id="quickShare" aria-label="結果をほかのアプリで共有"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>共有</button>
         </div>
         <button type="button" class="cta again" id="again"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>もう一度引く</button>
       </section>
@@ -194,10 +197,27 @@
       <h2 id="infoTitle">めにゃみくじについて</h2>
       <p>「めにゃみくじ」は、声優・濵川明那さんを応援する非公式のファンおみくじです。ご本人や所属事務所とは関係ありません。</p>
       <p>招き猫か「おみくじを引く」を押すと、全<span id="total"></span>種類から一枚が出ます。どの札にも新春の開運お題がひとつ。手紙や書き初めの札は、投稿せずに楽しめます。</p>
-      <p>「Xで答える」でお題の続きを書いたり、「Xで結果をシェア」で運勢を知らせたりできます。どちらにも同じ札を見られるリンクが付きます。書き込んだ言葉はリンク先には載りません。</p>
-      <p>対応端末では「画像とリンクを共有」からXを選べます。ブラウザから画像を添付する場合は、札をコピーしてXの投稿欄に貼り付けるか、保存した画像を選んでください。</p>
+      <p>「Xで答える」でお題の続きを書いたり、「Xでシェア」で運勢を知らせたりできます。どちらにも同じ札を見られるリンクが付きます。書き込んだ言葉はリンク先には載りません。</p>
+      <p>トップの「シェア」でおみくじを友達に紹介できます。札を引いたら「共有」から好きなアプリへ。対応するスマホなら、結果画像とリンクを一緒に送れます。</p>
+      <p>アプリによっては画像や文が省かれることがあります。送る前に確認して、必要なら画像を長押しして保存したり、「文とリンクをコピー」で貼り付けたりしてください。</p>
       <p>引いた札はこのブラウザの「おみくじ帳」に集まります。お気に入りは画像で保存できます。</p>
       <a class="text-button" href="https://www.stardust.co.jp/talent/voiceactor/hamakawameina/" target="_blank" rel="noopener noreferrer">濵川明那さんの公式プロフィール <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    </div>
+  </dialog>
+  <dialog id="links" aria-labelledby="linksTitle">
+    <div class="dialog-inner">
+      <button type="button" class="close" aria-label="閉じる" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h2 id="linksTitle">リンクをシェア</h2>
+      <div id="linkCover" hidden></div>
+      <div class="links-actions">
+        <a class="pill" id="shareX" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>でシェア</a>
+        <a class="pill" id="shareLine" target="_blank" rel="noopener noreferrer">LINEで送る</a>
+      </div>
+      <div class="link-field">
+        <button id="linkCopy" class="pill" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>リンクをコピー</button>
+        <a id="linkValue" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <p id="linkStatus" role="status" aria-live="polite"></p>
     </div>
   </dialog>
   <dialog id="post" aria-labelledby="postTitle">
@@ -226,7 +246,7 @@
         <button id="copyURL" type="button" title="リンクをコピー" aria-label="リンクをコピー"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
       </div>
       <p id="postStatus" role="status" aria-live="polite"></p>
-      <button type="button" id="nativeShare" class="pill" hidden><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>画像とリンクを共有</button>
+      <button type="button" id="nativeShare" class="pill" hidden><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span id="nativeLabel">画像とリンクを共有</span></button>
       <a id="openX" class="pill" target="_blank" rel="noopener noreferrer" aria-label="Xの投稿画面を開く（新しいタブ）"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>の投稿画面を開く</a>
     </div>
   </dialog>

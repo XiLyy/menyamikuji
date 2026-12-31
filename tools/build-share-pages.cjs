@@ -13,7 +13,7 @@ async function build() {
       viewport: { width: 1200, height: 600 }, locale: 'ja-JP', reducedMotion: 'reduce',
     });
     const template = (await fs.readFile(path.join(root, 'index.html'), 'utf8'))
-      .replace(/ *<script defer src="(?:app|share)\.js"><\/script>\n/g, '');
+      .replace(/ *<script defer src="(?:app|share|links)\.js"><\/script>\n/g, '');
     // Never contact the published site, X or a user's browser profile.
     await page.route('**/*', route => {
       const url = route.request().url();
@@ -27,7 +27,10 @@ async function build() {
     await page.goto(origin);
     const { base, slips } = await page.evaluate(() => {
       const base = document.querySelector('meta[property="og:url"]').content;
-      document.querySelectorAll('script, nav, #welcome, .actions, dialog, #toast, #rattle, #answer, #petals, symbol:not(#i-flower):not(#i-paw)').forEach(el => el.remove());
+      document.querySelectorAll('script, nav > :not(#pageShare), #welcome, .actions, dialog:not(#links), #toast, #rattle, #answer, #petals').forEach(el => el.remove());
+      const keep = ['i-flower', 'i-paw', 'i-share', 'i-close', 'i-copy', 'i-x'];
+      document.querySelectorAll('symbol').forEach(el => { if (!keep.includes(el.id)) el.remove(); });
+      document.getElementById('pageShare').setAttribute('aria-label', 'この札のリンクをシェア');
       document.body.className = 'shared-page';
       document.getElementById('result').hidden = false;
       document.getElementById('again').outerHTML =
@@ -42,7 +45,7 @@ async function build() {
       const url = new URL('r/' + slip.id + '/', base).href;
       const html = await page.evaluate(async ({ slip, url }) => {
         renderSlip(slip, 'assets/charms/' + slip.id + '.webp');
-        await Promise.all([...document.images].map(img => img.decode()));
+        await Promise.all([...document.images].filter(img => img.src).map(img => img.decode()));
         await document.fonts.ready;
         // A static page provides the same result for readers and link crawlers.
         const doc = document.documentElement.cloneNode(true);
@@ -53,6 +56,11 @@ async function build() {
         const image = url + 'card.jpg';
         doc.querySelector('title').textContent = title;
         const head = doc.querySelector('head');
+        // Optional link sharing. The result itself is already in the HTML.
+        const share = document.createElement('script');
+        share.defer = true;
+        share.setAttribute('src', '../../links.js');
+        head.append('  ', share, '\n');
         head.querySelector('link[rel="canonical"]').href = url;
         for (const [key, val] of Object.entries({
           'description': desc, 'og:title': title, 'og:description': desc, 'og:url': url,

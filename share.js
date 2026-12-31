@@ -18,17 +18,12 @@ function buildPost(slip, answering, base) {
   return { text: lines.join('\n'), url: new URL('r/' + slip.id + '/', base).href };
 }
 
-function tweetLink({ text, url }) {
-  const intent = new URL('https://twitter.com/intent/tweet');
-  intent.searchParams.set('text', text);
-  intent.searchParams.set('url', url);
-  return intent.href;
-}
-
 function setupSharing(prepareCard) {
   const $ = id => document.getElementById(id);
   const base = document.querySelector('meta[property="og:url"]').content;
   const dialog = $('post');
+  const openLinks = setupPageSharing();
+  let quick;
   let current;
   let active;
 
@@ -36,22 +31,45 @@ function setupSharing(prepareCard) {
     $('postStatus').textContent = message;
   }
 
-  function withLink() {
-    return [active.text.trim(), active.url].filter(Boolean).join('\n');
+  // Keep the public link with the caption even when sharing a file. Some
+  // mobile share sheets discard a separate URL field on image shares.
+  function attachment(post) {
+    if (!post.file) return null;
+    const data = { files: [post.file], text: textWithLink(post) };
+    return supportsShare(data) ? data : null;
   }
 
-  // A single text value keeps the link with the draft in file share sheets.
-  function shareData() {
-    return { files: [active.file], text: withLink() };
+  function imageFile(card) {
+    if (!window.File || !navigator.canShare || !navigator.share) return null;
+    try { return new File([card.blob], card.filename, { type: 'image/png' }); }
+    catch { return null; }
   }
 
-  function canShareImage() {
+  function canSharePNG() {
+    if (!window.File || !navigator.canShare || !navigator.share) return false;
     try {
-      return !!(active.file && navigator.share && navigator.canShare?.(shareData()));
-    } catch {
-      return false;
-    }
+      const png = new File([], 'menyamikuji.png', { type: 'image/png' });
+      return supportsShare({ files: [png] });
+    } catch { return false; }
   }
+
+  function setNativeButton(post) {
+    const image = !!attachment(post);
+    $('nativeLabel').textContent = image ? '画像とリンクを共有' : '文とリンクを共有';
+    $('nativeShare').hidden = !image && !supportsShare({ text: post.text, url: post.url });
+    return image;
+  }
+
+  $('quickShare').addEventListener('click', async () => {
+    const post = quick;
+    // Never wait for an image before launching the system sheet. When a
+    // tap beats the render, use the preview and its separate share button.
+    if (post.preparing) return openPost(false, true);
+    const data = attachment(post) || { text: post.text, url: post.url };
+    if (!(await sendToDevice(data)) && post === quick && !$('result').hidden && !document.querySelector('dialog[open]')) {
+      openLinks(post);
+    }
+  });
 
   function fitDraft() {
     const field = $('postText');
@@ -59,11 +77,11 @@ function setupSharing(prepareCard) {
     field.style.height = (field.scrollHeight + 2) + 'px';
   }
 
-  async function openPost(answering) {
+  async function openPost(answering, general = false) {
     const slip = current;
     const post = buildPost(slip, answering, base);
     active = post;
-    $('postTitle').textContent = answering ? 'Xで答える' : 'Xで結果をシェア';
+    $('postTitle').textContent = general ? '結果を共有' : answering ? 'Xで答える' : 'Xで結果をシェア';
     $('postRank').textContent = '第' + slip.id + '番　' + slip.rank;
     $('postText').value = post.text;
     $('postURL').href = post.url;
@@ -92,20 +110,21 @@ function setupSharing(prepareCard) {
       $('savePostImage').download = card.filename;
       $('savePostImage').hidden = false;
       $('copyImage').hidden = !(window.ClipboardItem && navigator.clipboard?.write);
-      if (window.File && navigator.share) {
-        post.file = new File([card.blob], card.filename, { type: 'image/png' });
-      }
-      $('nativeShare').hidden = !canShareImage();
-      if (!$('nativeShare').hidden) {
-        status('共有先でXを選んでください。投稿前に画像と文面をご確認ください。');
-      } else if (!$('copyImage').hidden) {
+      post.file = quick.file || imageFile(card);
+      if (setNativeButton(post)) {
+        status(general ? '共有先を選んだら、送る前に画像と文面をご確認ください。'
+          : '共有先でXを選んでください。投稿前に画像と文面をご確認ください。');
+      } else if (!$('nativeShare').hidden) {
+        status('この端末では文とリンクを共有できます。画像は保存してから添付してください。');
+      } else if (!$('copyImage').hidden && !matchMedia('(pointer: coarse)').matches) {
         status('画像を添付するには「画像をコピー」を押して、Xの投稿欄に貼り付けてください。');
       } else {
-        status('「画像を保存」で保存した札を、Xの投稿画面で添付できます。');
+        status('画像を保存して、Xの投稿画面で添付してください。スマホでは長押しでも保存できます。');
       }
     } catch {
       if (active !== post) return;
       $('imageStatus').textContent = '画像を作れませんでした';
+      setNativeButton(post);
       status('文とリンクだけでもXの投稿画面を開けます。');
     }
   }
@@ -113,6 +132,7 @@ function setupSharing(prepareCard) {
   $('postText').addEventListener('input', () => {
     fitDraft();
     active.text = $('postText').value;
+    if (active.blob) setNativeButton(active);
     $('openX').href = tweetLink(active);
   });
 
@@ -123,7 +143,7 @@ function setupSharing(prepareCard) {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': post.blob })]);
         if (active === post) status('画像をコピーしました。Xの投稿欄に貼り付けてください。');
       } else {
-        await navigator.clipboard.writeText(what === 'url' ? post.url : withLink());
+        await navigator.clipboard.writeText(what === 'url' ? post.url : textWithLink(post));
         if (active === post) status(what === 'url' ? 'リンクをコピーしました。' : '投稿文とリンクをコピーしました。');
       }
     } catch {
@@ -138,13 +158,9 @@ function setupSharing(prepareCard) {
 
   $('nativeShare').addEventListener('click', async () => {
     const post = active;
-    // Invoke share directly during the tap. The PNG was prepared on dialog open.
-    try {
-      await navigator.share(shareData());
-    } catch (error) {
-      if (active === post && error.name !== 'AbortError') {
-        status('端末で共有できませんでした。画像を保存して、Xの投稿画面で添付してください。');
-      }
+    const data = attachment(post) || { text: post.text, url: post.url };
+    if (!(await sendToDevice(data)) && active === post) {
+      status('端末で共有できませんでした。画像を保存して、Xの投稿画面で添付してください。');
     }
   });
 
@@ -166,7 +182,22 @@ function setupSharing(prepareCard) {
 
   return slip => {
     current = slip;
-    $('share').href = tweetLink(buildPost(slip, false, base));
+    const post = buildPost(slip, false, base);
+    quick = post;
+    $('share').href = tweetLink(post);
+    // Prepare one PNG while the visitor reads. Only devices with the file
+    // sharing API need to do this before the first tap.
+    if (canSharePNG()) {
+      post.preparing = true;
+      requestAnimationFrame(async () => {
+        if (post !== quick || $('result').hidden) { post.preparing = false; return; }
+        try {
+          const card = await prepareCard(slip);
+          if (card && post === quick) post.file = imageFile(card);
+        } catch { /* Sharing the link still works. */ }
+        finally { post.preparing = false; }
+      });
+    }
     $('answer').hidden = !slip.action.draft;
     if (slip.action.draft) $('answer').href = tweetLink(buildPost(slip, true, base));
     else $('answer').removeAttribute('href');

@@ -26,6 +26,7 @@
   <link rel="apple-touch-icon" href="../../assets/icon.png">
   <link rel="preload" href="../../assets/maru.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="stylesheet" href="../../style.css">
+  <script defer="" src="../../links.js"></script>
 </head>
 <body class="shared-page">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -37,6 +38,14 @@
         <ellipse cx="26.9" cy="13.3" rx="3.25" ry="4.55" transform="rotate(31 26.9 13.3)"></ellipse>
         <path d="M16 14.2c4.1 0 5.4 3.1 9 7.3 3.6 4.1.5 9.5-4.4 8-3.5-1.1-5.7-1.1-9.2 0-4.9 1.5-8-3.9-4.4-8 3.6-4.2 4.9-7.3 9-7.3Z"></path>
       </g>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.6 5.6 12.8 12.8M18.4 5.6 5.6 18.4"></path></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M2 2.4h5.9l5.1 6.9 6-6.9h2.3L14.1 11l7.9 10.6h-6l-5.6-7.5L4 21.6H1.6L9.3 12.5 2 2.4Zm3.5 1.7 11.4 15.8h1.9L7 4.1Z"></path></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5h-9A2 2 0 0 0 2.5 4.5v9A1.5 1.5 0 0 0 4 15h1"></path>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"></path>
     </symbol>
     <symbol id="i-flower" viewBox="0 0 40 40">
       <g fill="currentColor" stroke="none">
@@ -56,6 +65,9 @@
     </picture>
   </div>
   <div id="site">
+    <nav class="tools" aria-label="メニュー">
+      <button type="button" id="pageShare" class="pill" aria-label="この札のリンクをシェア" hidden=""><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg><span>シェア</span></button>
+    </nav>
     <main>
       <section id="result" aria-label="おみくじの結果">
         <h1 class="small-logo"><img src="../../assets/title.webp" alt="めにゃみくじ" width="1488" height="496"></h1>
@@ -91,4 +103,20 @@
     </main>
     <footer>濵川明那さんを応援する非公式ファンおみくじ</footer>
   </div>
+  <dialog id="links" aria-labelledby="linksTitle">
+    <div class="dialog-inner">
+      <button type="button" class="close" aria-label="閉じる" autofocus=""><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      <h2 id="linksTitle">リンクをシェア</h2>
+      <div id="linkCover" hidden=""></div>
+      <div class="links-actions">
+        <a class="pill" id="shareX" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>でシェア</a>
+        <a class="pill" id="shareLine" target="_blank" rel="noopener noreferrer">LINEで送る</a>
+      </div>
+      <div class="link-field">
+        <button id="linkCopy" class="pill" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>リンクをコピー</button>
+        <a id="linkValue" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <p id="linkStatus" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
 </body></html>

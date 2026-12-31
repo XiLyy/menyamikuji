@@ -11,6 +11,7 @@
   let noticeTimer;
   let saving = false;
   let savedCard;
+  let pendingCard;
   const updateSharing = setupSharing(prepareCard);
 
   function read(key) {
@@ -68,6 +69,7 @@
     $('welcome').hidden = true;
     $('result').hidden = false;
     $('home').hidden = false;
+    $('pageShare').hidden = true;
     $('result').classList.add('revealing');
     $('fortuneTitle').focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -77,6 +79,7 @@
     $('result').hidden = true;
     $('result').classList.remove('revealing');
     $('home').hidden = true;
+    $('pageShare').hidden = false;
     $('welcome').hidden = false;
     if (focus) $('draw').focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -96,7 +99,7 @@
       $('drawLabel').textContent = 'めにゃっこ集合！';
       $('draw').setAttribute('aria-disabled', 'true');
       $('welcome').classList.add('drawing');
-      $('openBook').disabled = $('about').disabled = true;
+      $('pageShare').disabled = $('openBook').disabled = $('about').disabled = true;
     }
     window.setTimeout(() => {
       if (canStore) collected = readBook();
@@ -105,7 +108,7 @@
       $('welcome').classList.remove('drawing');
       $('draw').removeAttribute('aria-disabled');
       $('drawLabel').textContent = 'おみくじを引く';
-      $('openBook').disabled = $('about').disabled = false;
+      $('pageShare').disabled = $('openBook').disabled = $('about').disabled = false;
       showResult(slip);
       drawing = false;
     }, reduceMotion.matches ? 0 : 780);
@@ -145,8 +148,17 @@
   }
 
   // Reuse one full-resolution PNG for saving, copying and file sharing.
-  async function prepareCard(slip) {
-    if (savedCard?.slip === slip) return savedCard;
+  function prepareCard(slip) {
+    if (savedCard?.slip === slip) return Promise.resolve(savedCard);
+    if (pendingCard?.slip === slip) return pendingCard.promise;
+    const promise = renderCard(slip).finally(() => {
+      if (pendingCard?.promise === promise) pendingCard = null;
+    });
+    pendingCard = { slip, promise };
+    return promise;
+  }
+
+  async function renderCard(slip) {
     const card = await makeFortuneCard(slip, $('name').querySelector('img').src, imagePath(slip.id));
     if (slip !== current || savedCard?.slip === slip) {
       URL.revokeObjectURL(card.url);

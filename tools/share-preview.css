@@ -3,7 +3,7 @@
 .shared-page main { flex: none; }
 .shared-page #result { width: 1070px; --paper-width: 530px; padding: 0; }
 .shared-page .small-logo { width: 376px; margin: -22px 0 -4px; }
-.shared-page .again { display: none; }
+.shared-page nav, .shared-page .again { display: none; }
 .shared-page .paper { padding: 33px 45px; font-size: 23px; gap: 16px 5%; }
 .shared-page .corners { inset: 13px; border-width: 2px; outline-width: 2px; outline-offset: 5px; }
 .shared-page .corners i { width: 25px; height: 25px; background-size: cover; }
