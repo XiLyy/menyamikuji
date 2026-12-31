@@ -1,5 +1,7 @@
 'use strict';
 
+const shareHashtags = '#めにゃみくじ2027 #ねえねえめいにゃ';
+
 // The homepage and static result pages can share their public URL without
 // loading the draw logic, reading a collection, or pulling in an SNS SDK.
 function tweetLink({ text, url }) {
@@ -47,7 +49,7 @@ function setupPageSharing() {
   const shared = document.body.classList.contains('shared-page');
   const page = {
     url: meta('url'),
-    text: (shared ? meta('title') : '今日のめにゃっこ運はどうかにゃ？') + '\n#めにゃみくじ #濵川明那',
+    text: (shared ? meta('title') : '今日のめにゃっこ運はどうかにゃ？') + '\n' + shareHashtags,
   };
   const dialog = $('links');
   const field = $('linkValue');

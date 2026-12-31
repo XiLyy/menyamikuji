@@ -58,14 +58,11 @@ test('Only X prompts have a draft and the matching hashtag', () => {
   const actions = slips.map(s => s.action);
   const posts = actions.filter(a => a.draft);
   assert.equal(new Set(posts.map(a => a.draft)).size, posts.length);
-  for (const { tag, ending } of posts) {
-    assert.ok(['#ねえねえめいにゃ', '#おすすめにゃ本', '#濵川明那'].includes(tag));
-    assert.equal(ending.includes('チェキツイ'), tag === '#濵川明那');
-  }
+  for (const { tag } of posts) assert.equal(tag, '#ねえねえめいにゃ');
   const get = id => slips.find(s => s.id === id).action;
-  assert.equal(get(3).tag, '#ねえねえめいにゃ');
-  assert.equal(get(20).tag, '#おすすめにゃ本');
-  assert.match(get(18).ending, /チェキツイ/);
+  assert.match(get(20).topic, /本を読んで/);
+  assert.match(get(14).topic, /チェキツイ/);
+  assert.match(get(18).topic, /チェキ/);
   assert.match(get(21).ending, /手紙/);
   assert.equal(get(21).draft, '');
 });

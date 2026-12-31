@@ -78,6 +78,11 @@ async function check(engine) {
         modal: document.querySelector('dialog[open]')?.id,
       };
     });
+    function checkTags(text) {
+      assert.deepEqual(text.match(/#[\p{L}\p{N}_]+/gu), ['#めにゃみくじ2027', '#ねえねえめいにゃ']);
+    }
+    await tap('pageShare');
+    checkTags((await last()).text);
     const url = publicSite + 'r/20/';
     await choose(20);
     await tap('answer');
@@ -86,7 +91,7 @@ async function check(engine) {
     assert.equal(answer.modal, undefined);
     assert.equal(answer.type, 'image/png');
     assert.ok(answer.size > 0);
-    assert.ok(answer.text.includes('#おすすめにゃ本'));
+    checkTags(answer.text);
     assert.ok(answer.text.includes(url + '\n\n'));
     await tap('share');
     const result = await last();
@@ -94,7 +99,10 @@ async function check(engine) {
     assert.equal(result.modal, undefined);
     assert.equal(result.file, answer.file);
     assert.ok(result.text.includes('めにゃっこ運'));
+    checkTags(result.text);
     assert.ok(result.text.endsWith(url));
+    await tap('quickShare');
+    checkTags((await last()).text);
     await tap('editAnswer');
     await page.locator('#postText').fill('新年におすすめの一冊');
     await tap('nativeShare');
@@ -117,7 +125,7 @@ async function check(engine) {
     await page.waitForFunction(() => !!window.resume);
     await page.evaluate(() => window.resume());
     await tap('nativeShare');
-    assert.ok((await last()).text.includes('#ねえねえめいにゃ'));
+    checkTags((await last()).text);
     assert.ok((await last()).text.includes(publicSite + 'r/3/\n\n'));
     await page.locator('#post .close').tap();
 
@@ -127,6 +135,9 @@ async function check(engine) {
     await page.locator('#postImage').waitFor();
     assert.equal(await page.evaluate(() => window.sent.length), 0);
     assert.equal(await page.locator('#nativeLabel').textContent(), '文とリンクを共有');
+    await page.goto(origin + 'r/20/index.html');
+    await tap('pageShare');
+    checkTags((await last()).text);
     assert.equal(page.context().pages().length, 1);
     assert.deepEqual(errors, []);
     console.log(engine.name(), 'Mobile sharing passed');

@@ -27,6 +27,7 @@ test('X answers and results keep distinct copy and the same public slip URL', ()
       posts.push(answer);
     }
     for (const post of posts) {
+      assert.deepEqual(post.text.match(/#[\p{L}\p{N}_]+/gu), ['#めにゃみくじ2027', '#ねえねえめいにゃ']);
       const link = new URL(tweetLink(post));
       assert.equal(link.origin + link.pathname, 'https://twitter.com/intent/tweet');
       assert.equal(link.searchParams.get('text'), post.text);
@@ -116,7 +117,7 @@ test('LINE and the system sheet keep the caption and a single public link togeth
   const { lineLink, textWithLink } = vm.runInNewContext(
     read('links.js') + '\n({ lineLink, textWithLink })', { URL }
   );
-  const posts = [{ text: '初夢 & お正月！\n#めにゃみくじ + 100%', url: base }];
+  const posts = [{ text: '初夢 & お正月！\n#めにゃみくじ2027 #ねえねえめいにゃ + 100%', url: base }];
   for (const slip of slips) {
     posts.push(buildPost(slip, false, base));
     if (slip.action.draft) posts.push(buildPost(slip, true, base));

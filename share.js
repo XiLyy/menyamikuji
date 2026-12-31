@@ -3,8 +3,8 @@
 // Use the published page even in the standalone HTML or a local preview.
 function buildPost(slip, answering, base) {
   const lines = answering ? [
-    '#めにゃみくじ【' + slip.rank + '】🐶💛',
-    slip.action.tag,
+    'めにゃみくじ【' + slip.rank + '】🐶💛',
+    shareHashtags,
     '',
     slip.action.draft,
   ] : [
@@ -13,7 +13,7 @@ function buildPost(slip, answering, base) {
     'ラッキーアイテム　' + slip.item,
     'ラッキーカラー　' + slip.color,
     '',
-    '#めにゃみくじ #濵川明那',
+    shareHashtags,
   ];
   return { text: lines.join('\n'), url: new URL('r/' + slip.id + '/', base).href };
 }
