@@ -42,6 +42,34 @@ test('The fan fortune has the same heading on the slip, saved image and share te
   assert.match(read('app.js'), /'めにゃっこ運　' \+ slip\.fan/);
 });
 
+test('Each slip has its own two-line New Year prompt', () => {
+  const actions = slips.map(s => s.action);
+  assert.equal(new Set(actions.map(a => a.topic)).size, slips.length);
+  for (const { topic, ending, tag, draft } of actions) {
+    assert.ok(topic.length > 0 && topic.length <= 19, topic);
+    assert.ok((tag + ending).length <= 21, tag + ending);
+    assert.match(ending, /と運気アップ！$/u);
+    assert.equal(Boolean(draft), Boolean(tag), topic);
+    assert.doesNotMatch(topic + ending + draft, /[#\r\n]/u);
+  }
+});
+
+test('Only X prompts have a draft and the matching hashtag', () => {
+  const actions = slips.map(s => s.action);
+  const posts = actions.filter(a => a.draft);
+  assert.equal(new Set(posts.map(a => a.draft)).size, posts.length);
+  for (const { tag, ending } of posts) {
+    assert.ok(['#ねえねえめいにゃ', '#おすすめにゃ本', '#濵川明那'].includes(tag));
+    assert.equal(ending.includes('チェキツイ'), tag === '#濵川明那');
+  }
+  const get = id => slips.find(s => s.id === id).action;
+  assert.equal(get(3).tag, '#ねえねえめいにゃ');
+  assert.equal(get(20).tag, '#おすすめにゃ本');
+  assert.match(get(18).ending, /チェキツイ/);
+  assert.match(get(21).ending, /手紙/);
+  assert.equal(get(21).draft, '');
+});
+
 test('Public assets have relative paths so project pages also work', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /濵川明那/);

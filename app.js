@@ -60,22 +60,44 @@
     });
   }
 
-  function shareLink(slip) {
+  function tweetLink(lines, includeSite = false) {
     const url = new URL('https://twitter.com/intent/tweet');
-    const message = [
+    url.searchParams.set('text', lines.join('\n'));
+    // Never put a local path or a private preview URL in the post.
+    if (includeSite && location.hostname.endsWith('.github.io')) {
+      url.searchParams.set('url', new URL('.', location.href).href);
+    }
+    return url.href;
+  }
+
+  function shareLink(slip) {
+    return tweetLink([
       '今日のめにゃみくじは【' + slip.rank + '】🐶💛',
       'めにゃっこ運　' + slip.fan,
       'ラッキーアイテム　' + slip.item,
       'ラッキーカラー　' + slip.color,
       '',
       '#めにゃみくじ #濵川明那',
-    ];
-    url.searchParams.set('text', message.join('\n'));
-    // Never put a local path or a private preview URL in the post.
-    if (location.hostname.endsWith('.github.io')) {
-      url.searchParams.set('url', new URL('.', location.href).href);
+    ], true);
+  }
+
+  function showAction({ action, rank }) {
+    $('topic').textContent = action.topic;
+    $('actionTag').textContent = action.tag;
+    $('ending').textContent = action.ending;
+    const link = $('answer');
+    link.hidden = !action.draft;
+    if (action.draft) {
+      // Leave the cursor after the prompt so the writer can continue in X.
+      link.href = tweetLink([
+        '#めにゃみくじ【' + rank + '】🐶💛',
+        action.tag,
+        '',
+        action.draft,
+      ]);
+    } else {
+      link.removeAttribute('href');
     }
-    return url.href;
   }
 
   function showResult(slip) {
@@ -86,6 +108,7 @@
     $('charm').src = imagePath(slip.id);
     for (const part of ['message', 'fan', 'item', 'color']) $(part).textContent = slip[part];
     $('swatch').style.backgroundColor = slip.swatch;
+    showAction(slip);
     $('share').href = shareLink(slip);
     $('welcome').hidden = true;
     $('result').hidden = false;

@@ -70,27 +70,28 @@ async function makeFortuneCard(slip, titleURL, charmURL) {
   c.fillStyle = halo;
   c.fillRect(0, 0, 1080, 590);
   c.fillStyle = '#fff6e89c';
-  c.fillRect(0, 1185, 1080, 165);
-  c.drawImage(logo, 198, -3, 684, 228);
+  c.fillRect(0, 1234, 1080, 116);
+  c.drawImage(logo, 240, -16, 600, 200);
   c.save();
   c.shadowColor = '#96420f38';
   c.shadowBlur = 28;
   c.shadowOffsetY = 10;
-  rect(75, 219, 930, 986, 24, '#fff9ec');
+  rect(75, 165, 930, 1084, 24, '#fff9ec');
   c.restore();
-  rect(89, 233, 902, 958, 15, gold, 3);
-  rect(98, 242, 884, 940, 10, '#cf5d42', 3);
+  rect(89, 179, 902, 1056, 15, gold, 3);
+  rect(98, 188, 884, 1038, 10, '#cf5d42', 3);
   for (const x of [99, 981]) {
-    for (const y of [243, 1181]) flower(x, y, 22);
+    for (const y of [189, 1225]) flower(x, y, 22);
   }
-  text('第' + slip.id + '番', 345, 346, 38, '#97572f');
-  text(slip.rank, 345, 466, slip.rank.length > 2 ? 95 : 168, red, 400, 408);
-  rect(180, 577, 130, 2, 1, gold);
-  rect(380, 577, 130, 2, 1, gold);
-  flower(345, 579, 21);
+  text('第' + slip.id + '番', 345, 269, 37, '#97572f');
+  text(slip.rank, 345, 381, slip.rank.length > 2 ? 94 : 160, red, 400, 408);
+  rect(180, 488, 130, 2, 1, gold);
+  rect(380, 488, 130, 2, 1, gold);
+  flower(345, 490, 21);
 
   c.save();
-  c.translate(745, 453);
+  c.translate(745, 369);
+  c.scale(.87, .87);
   c.rotate(.055);
   c.shadowColor = '#7e380d55';
   c.shadowBlur = 13;
@@ -103,21 +104,40 @@ async function makeFortuneCard(slip, titleURL, charmURL) {
   c.restore();
 
   const lines = slip.message.split('\n');
-  lines.forEach((line, i) => text(line, 540, 758 + (i-(lines.length-1)/2)*62, 41, ink, 700, 808));
-  rect(146, 889, 788, 2, 1, gold);
-  rect(151, 917, 222, 63, 14, red);
-  text('めにゃっこ運', 262, 949, 30, 'white');
-  text(slip.fan, 660, 948, 35, ink, 700, 540);
-  rect(146, 1006, 788, 2, 1, '#e5bf8f');
-  rect(539, 1036, 2, 104, 1, '#e5bf8f');
-  text('ラッキーアイテム', 340, 1056, 29, '#a04630');
-  text('ラッキーカラー', 740, 1056, 29, '#a04630');
-  text(slip.item, 340, 1118, 39, ink, 900, 365);
-  text(slip.color, 766, 1118, 39, ink, 900, 315);
+  lines.forEach((line, i) => text(line, 540, 634 + (i-1)*60, 40, ink, 700, 808));
+  rect(146, 749, 788, 2, 1, gold);
+  rect(151, 771, 222, 59, 14, red);
+  text('めにゃっこ運', 262, 801, 30, 'white');
+  text(slip.fan, 660, 801, 35, ink, 700, 540);
+  rect(146, 851, 788, 2, 1, '#e5bf8f');
+  rect(539, 875, 2, 100, 1, '#e5bf8f');
+  text('ラッキーアイテム', 340, 896, 29, '#a04630');
+  text('ラッキーカラー', 740, 896, 29, '#a04630');
+  text(slip.item, 340, 951, 38, ink, 900, 365);
+  text(slip.color, 766, 951, 38, ink, 900, 315);
   const x = 766 - Math.min(c.measureText(slip.color).width, 315)/2 - 53;
-  rect(x, 1099, 38, 38, 19, slip.swatch);
-  rect(x, 1099, 38, 38, 19, '#7b452644', 2);
-  text('濵川明那さんを応援する非公式ファンおみくじ', 540, 1273, 27, '#733623');
+  rect(x, 932, 38, 38, 19, slip.swatch);
+  rect(x, 932, 38, 38, 19, '#7b452644', 2);
+
+  rect(146, 1026, 195, 2, 1, gold);
+  rect(739, 1026, 195, 2, 1, gold);
+  flower(374, 1027, 16);
+  flower(706, 1027, 16);
+  text('新春の開運お題', 540, 1027, 34, red, 900);
+  const { topic, tag, ending } = slip.action;
+  text(topic, 540, 1094, 36, ink);
+  if (tag) {
+    // Center both parts of the line, including the space after the hashtag.
+    c.font = '900 35px Maru';
+    const tagWidth = c.measureText(tag).width;
+    c.font = '700 35px Maru';
+    const endingWidth = c.measureText(ending).width;
+    text(tag, 540 - (endingWidth + 12)/2, 1151, 35, red, 900);
+    text(ending, 540 + (tagWidth + 12)/2, 1151, 35, ink);
+  } else {
+    text(ending, 540, 1151, 35, ink);
+  }
+  text('濵川明那さんを応援する非公式ファンおみくじ', 540, 1297, 27, '#733623');
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png');
   });

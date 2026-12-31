@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff5e3">
   <title>めにゃみくじ｜濵川明那さんを応援するファンおみくじ</title>
-  <meta name="description" content="今日のめにゃっこ運はどうかにゃ？ 招き猫が全36種類の札から、今日の運勢とラッキーアイテム、ラッキーカラーをお届けします。声優・濵川明那さんを応援する非公式のファンおみくじです。">
+  <meta name="description" content="今日のめにゃっこ運はどうかにゃ？ 全36種類の札に、初夢や読書初め、チェキツイ、手紙など新春の開運お題がつきました。声優・濵川明那さんを応援する非公式のファンおみくじです。">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:title" content="めにゃみくじ">
-  <meta property="og:description" content="今日のめにゃっこ運はどうかにゃ？ 濵川明那さんを応援する非公式ファンおみくじ。">
+  <meta property="og:description" content="新春の開運お題つき！ 今日のめにゃっこ運はどうかにゃ？ 濵川明那さんを応援する非公式ファンおみくじ。">
   <meta property="og:url" content="https://xilyy.github.io/menyamikuji/">
   <meta property="og:image" content="https://xilyy.github.io/menyamikuji/assets/ogp.jpg">
   <meta property="og:image:width" content="1200">
@@ -106,7 +106,7 @@
         <article class="paper" aria-labelledby="fortuneTitle">
           <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="result-heading">
-            <h2 id="fortuneTitle" tabindex="-1" aria-describedby="message">
+            <h2 id="fortuneTitle" tabindex="-1" aria-describedby="message actionText">
               <span class="lot-number" id="lotNumber"></span>
               <span id="rank"></span>
               <span class="rank-flower" aria-hidden="true"><svg class="icon"><use href="#i-flower"/></svg></span>
@@ -121,10 +121,20 @@
             <div class="lucky"><dt>ラッキーアイテム</dt><dd id="item"></dd></div>
             <div class="lucky"><dt>ラッキーカラー</dt><dd><i id="swatch" aria-hidden="true"></i><span id="color"></span></dd></div>
           </dl>
+          <section class="new-year" aria-labelledby="actionTitle">
+            <div class="action-heading">
+              <h3 id="actionTitle"><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg>新春の開運お題</h3>
+              <a id="answer" target="_blank" rel="noopener noreferrer" aria-label="Xで答える（新しいタブ）" aria-describedby="actionText" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>で答える
+                <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+            </div>
+            <p id="actionText"><span id="topic"></span> <strong id="actionTag"></strong> <span id="ending"></span></p>
+          </section>
         </article>
         <div class="actions">
           <button type="button" class="pill" id="save"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>画像を保存</button>
-          <a id="share" class="pill" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア（新しいタブ）"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>でシェア</a>
+          <a id="share" class="pill" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-label="Xで結果をシェア（新しいタブ）"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>で結果をシェア</a>
         </div>
         <button type="button" class="cta again" id="again"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>もう一度引く</button>
       </section>
@@ -166,7 +176,9 @@
       <img class="about-cat" src="assets/smile.webp" alt="" width="500" height="375">
       <h2 id="infoTitle">めにゃみくじについて</h2>
       <p>「めにゃみくじ」は、声優・濵川明那さんを応援する非公式のファンおみくじです。ご本人や所属事務所とは関係ありません。</p>
-      <p>招き猫か「おみくじを引く」を押すと、全<span id="total"></span>種類から一枚が出ます。今日の「めにゃっこ運」はどうかにゃ？ 何度でも気軽に引いてみてください。</p>
+      <p>招き猫か「おみくじを引く」を押すと、全<span id="total"></span>種類から一枚が出ます。どの札にも新春の開運お題がひとつ。手紙や書き初めの札は、投稿せずに楽しめます。</p>
+      <p>「Xで答える」でお題の書き出しとハッシュタグが入った投稿画面が開きます。続きを自分の言葉で書いてみてね。チェキの写真はXで添付できます。</p>
+      <p>運勢だけを伝えたいときは「Xで結果をシェア」をどうぞ。どちらも自動で投稿されることはありません。</p>
       <p>引いた札はこのブラウザの「おみくじ帳」に集まります。お気に入りは画像で保存できます。</p>
       <a class="text-button" href="https://www.stardust.co.jp/talent/voiceactor/hamakawameina/" target="_blank" rel="noopener noreferrer">濵川明那さんの公式プロフィール <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
     </div>
