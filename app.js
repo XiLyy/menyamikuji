@@ -62,10 +62,13 @@
     });
   }
 
-  function showResult(slip) {
+  function selectSlip(slip) {
     current = slip;
-    renderSlip(slip, imagePath(slip.id));
     updateSharing(slip);
+  }
+
+  function showResult() {
+    renderSlip(current, imagePath(current.id));
     $('welcome').hidden = true;
     $('result').hidden = false;
     $('home').hidden = false;
@@ -91,7 +94,8 @@
     const last = current?.id ?? collected[0];
     const choices = fortunes.filter((slip) => slip.id !== last);
     const slip = choices[Math.floor(Math.random() * choices.length)];
-    // Load the little illustration while the box rattles.
+    // Start preparing the picture during the draw, before the first X tap.
+    selectSlip(slip);
     $('charm').src = imagePath(slip.id);
     playSound();
     if (!reduceMotion.matches) {
@@ -109,7 +113,7 @@
       $('draw').removeAttribute('aria-disabled');
       $('drawLabel').textContent = 'おみくじを引く';
       $('pageShare').disabled = $('openBook').disabled = $('about').disabled = false;
-      showResult(slip);
+      showResult();
       drawing = false;
     }, reduceMotion.matches ? 0 : 780);
   }
@@ -141,7 +145,8 @@
       entry.append(image, label, fortune);
       entry.addEventListener('click', () => {
         $('book').close();
-        showResult(slip);
+        selectSlip(slip);
+        showResult();
       });
       entries.append(entry);
     }

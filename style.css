@@ -536,6 +536,20 @@ footer small {
 .actions .pill { flex: 1; font-size: 16px; min-height: 50px; padding-inline: .55em; }
 .actions .icon { width: 1.17em; height: 1.17em; }
 #share .icon { color: var(--ink); }
+#result .actions { flex-wrap: wrap; row-gap: 0; }
+#xOptions {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3.5vw, 16px);
+  color: var(--ink);
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.45;
+}
+#xOptions .text-button { color: var(--brick); font-size: inherit; font-weight: 900; }
+#xOptions span { font-weight: 700; }
+#result .actions:has(#xOptions:not([hidden])) { margin-bottom: 1px; row-gap: 0; }
 .again, #empty .cta {
   font-size: 20px;
   height: 60px;
@@ -892,8 +906,17 @@ dialog p { margin: 1em 0; line-height: 1.85; font-size: 15px; }
   .fan { padding-block: .5em; }
   .actions { margin-block: 11px; }
   .again { height: 50px; }
+  #result:has(#xOptions:not([hidden])) .small-logo { width: 38%; }
+  #result:has(#xOptions:not([hidden])) .paper { padding-block: 4.65%; }
+  #result:has(#xOptions:not([hidden])) .charm { width: 32%; }
+  #result:has(#xOptions:not([hidden])) .fan { padding-block: .39em; }
+  #result:has(#xOptions:not([hidden])) .actions { margin-top: 8px; }
+  #result:has(#xOptions:not([hidden])) .again { height: 46px; }
 }
 @media (max-width: 380px) and (max-height: 600px) {
+  #site:has(#result:not([hidden]) #xOptions:not([hidden])) .tools { top: calc(8px + var(--safe-top)); }
+  #result:has(#xOptions:not([hidden])) { padding-top: 60px; }
+  #result:has(#xOptions:not([hidden])) #message { line-height: 1.55; }
   .small-logo { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 }
 @media (max-width: 319px) {

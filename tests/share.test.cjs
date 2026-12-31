@@ -158,3 +158,28 @@ test('Mobile share detects ignored files, honours cancellation and handles denie
   navigator.canShare = () => { throw new Error('API unavailable'); };
   assert.equal(supportsShare(photo), false);
 });
+
+test('Direct X shares attach one PNG and leave the answer prompt after its public link', () => {
+  const { imageShareData } = vm.runInNewContext(
+    read('links.js') + '\n' + read('share.js') + '\n({ imageShareData })', { URL }
+  );
+  for (const slip of slips) {
+    const file = { name: slip.id + '.png', type: 'image/png' };
+    for (const answering of slip.action.draft ? [true, false] : [false]) {
+      const post = buildPost(slip, answering, base);
+      const data = imageShareData(post, file, answering ? slip.action.draft : '');
+      assert.equal(data.files.length, 1);
+      assert.equal(data.files[0], file);
+      assert.equal(data.text.split(post.url).length, 2);
+      assert.equal(data.url, undefined);
+      if (answering) {
+        assert.ok(data.text.includes(slip.action.tag));
+        assert.ok(data.text.endsWith(post.url + '\n\n' + slip.action.draft));
+      } else {
+        assert.equal(data.text, post.text + '\n' + post.url);
+      }
+      const edited = { ...post, text: post.text + '私の答えです' };
+      assert.equal(imageShareData(edited, file).text, edited.text + '\n' + post.url);
+    }
+  }
+});
