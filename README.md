@@ -1,8 +1,10 @@
 # めにゃみくじ
 
+**[おみくじを引く](https://xilyy.github.io/menyamikuji/)**
+
 [濵川明那さん](https://www.stardust.co.jp/talent/voiceactor/hamakawameina/)を応援する、非公式のファンおみくじです。ご本人や所属事務所とは関係ありません。
 
-![桜の咲く神社でおみくじの筒を抱えた招き猫](assets/ogp.jpg)
+[![桜の咲く神社でおみくじの筒を抱えた招き猫](assets/ogp.jpg)](https://xilyy.github.io/menyamikuji/)
 
 招き猫か「おみくじを引く」を押すと、全36種類の札から一枚が出ます。札には運勢、推し運、ラッキーアイテム、ラッキーカラーと、それぞれの絵柄が入っています。文面はすべてこのおみくじのために書いたものです。
 
@@ -16,15 +18,17 @@
 
 おみくじ帳と音の設定は、利用中のブラウザに保存します。端末間の同期はありません。ブラウザのサイトデータを消すと記録も消えます。
 
-## GitHub Pages で公開する
+## GitHub Pages の更新
 
-ビルドは不要です。GitHubの画面から公開する場合は、パソコンで次の手順を進めてください。
+[公開サイト](https://xilyy.github.io/menyamikuji/)は、`gh-pages` ブランチのルート（`/`）から配信しています。`main` に変更を保存しただけでは公開サイトに反映されません。
 
-1. [リポジトリの作成画面](https://github.com/new?name=menyamikuji&visibility=public)で、名前を `menyamikuji`、公開範囲を **Public** にして作成します。
-2. 空のリポジトリで **uploading an existing file** を選びます。ZIPで受け取った場合は先に展開し、`index.html` がある階層のファイルと `assets` フォルダーをまとめてドラッグします。親フォルダーごと入れると、トップページの場所が一階層ずれます。
-3. **Commit changes** で `main` ブランチに保存します。リポジトリのトップに `index.html` と `assets` が並んでいることを確認します。
-4. **Settings → Pages** で **Source** を **Deploy from a branch** にし、`main` と `/ (root)` を選んで **Save** を押します。
-5. 公開処理が終わったら **Visit site** から開き、抽選と画像保存を試します。
+手元で `main` の変更を確認してコミットしたら、次のコマンドで両方のブランチに反映できます。ビルドは不要です。
+
+```sh
+git push origin main:main main:gh-pages
+```
+
+[Actions](https://github.com/XiLyy/menyamikuji/actions) で「pages build and deployment」が完了したら、公開サイトで抽選と画像保存を確認します。
 
 共有用の画像には `assets/ogp.jpg` を使います。公開先が `https://xilyy.github.io/menyamikuji/` と異なる場合は、`index.html` の `og:url` と `og:image` を公開先に合わせて変更してください。
 
