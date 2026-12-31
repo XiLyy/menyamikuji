@@ -63,8 +63,8 @@
   function shareLink(slip) {
     const url = new URL('https://twitter.com/intent/tweet');
     const message = [
-      '今日のめにゃみくじは【' + slip.rank + '】',
-      '推し運　' + slip.fan,
+      '今日のめにゃみくじは【' + slip.rank + '】🐶💛',
+      'めにゃっこ運　' + slip.fan,
       'ラッキーアイテム　' + slip.item,
       'ラッキーカラー　' + slip.color,
       '',
@@ -115,7 +115,7 @@
     playSound();
     if (!reduceMotion.matches) {
       showHome(false);
-      $('drawLabel').textContent = 'からん、ころん…';
+      $('drawLabel').textContent = 'めにゃっこ集合！';
       $('draw').setAttribute('aria-disabled', 'true');
       $('welcome').classList.add('drawing');
       $('openBook').disabled = $('about').disabled = true;

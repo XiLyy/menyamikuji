@@ -25,14 +25,21 @@ test('All drawings fit the HTML and exported card', () => {
     assert.equal(lines.length, 3);
     for (const line of lines) {
       assert.ok(line.length && line.length <= 18, line);
-      assert.doesNotMatch(line, /^[、。「」？！…ーゃゅょっ]/u);
+      assert.doesNotMatch(line, /^[、。」？！…ーゃゅょっ]|「$/u);
     }
-    for (const [field, limit] of Object.entries({rank: 4, fan: 16, item: 9, color: 7})) {
+    for (const [field, limit] of Object.entries({rank: 4, fan: 14, item: 9, color: 7})) {
       assert.ok(slip[field].length && slip[field].length <= limit, slip[field]);
     }
     const asset = fs.readFileSync(path.join(root, 'assets', 'charms', slip.id + '.webp'));
     assert.equal(asset.toString('ascii', 8, 12), 'WEBP');
   }
+});
+
+test('The fan fortune has the same heading on the slip, saved image and share text', () => {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  assert.match(read('index.html'), /<dt>めにゃっこ運<\/dt>/);
+  assert.match(read('card.js'), /text\('めにゃっこ運',/);
+  assert.match(read('app.js'), /'めにゃっこ運　' \+ slip\.fan/);
 });
 
 test('Public assets have relative paths so project pages also work', () => {

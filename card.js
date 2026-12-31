@@ -105,9 +105,9 @@ async function makeFortuneCard(slip, titleURL, charmURL) {
   const lines = slip.message.split('\n');
   lines.forEach((line, i) => text(line, 540, 758 + (i-(lines.length-1)/2)*62, 41, ink, 700, 808));
   rect(146, 889, 788, 2, 1, gold);
-  rect(159, 917, 150, 63, 14, red);
-  text('推し運', 234, 949, 34, 'white');
-  text(slip.fan, 623, 948, 35, ink, 700, 595);
+  rect(151, 917, 222, 63, 14, red);
+  text('めにゃっこ運', 262, 949, 30, 'white');
+  text(slip.fan, 660, 948, 35, ink, 700, 540);
   rect(146, 1006, 788, 2, 1, '#e5bf8f');
   rect(539, 1036, 2, 104, 1, '#e5bf8f');
   text('ラッキーアイテム', 340, 1056, 29, '#a04630');
