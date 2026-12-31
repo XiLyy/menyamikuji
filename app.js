@@ -235,6 +235,24 @@
     }
   });
 
+  // Only the old top page offers a transfer, after the visitor chooses it.
+  // Fragments stay in the browser. Discard the numbers before showing the book.
+  if (location.hash.startsWith('#old-book=') && location.protocol === 'https:') {
+    const raw = location.hash.slice('#old-book='.length);
+    history.replaceState(null, '', location.pathname + location.search);
+    const ids = raw.length <= 200 && /^[0-9]+(?:,[0-9]+)*$/.test(raw)
+      ? raw.split(',').map(Number).filter(id => byId.has(id))
+      : [];
+    const fromOldSite = document.referrer.startsWith('https://xilyy.github.io/');
+    // Some browsers omit the referrer. Never silently import an arbitrary URL.
+    if (ids.length && (fromOldSite || window.confirm('以前に集めた札をこのブラウザのおみくじ帳に追加しますか？'))) {
+      collected = [...new Set([...collected, ...ids])];
+      remember(keys.book, JSON.stringify(collected));
+      fillBook();
+      $('book').showModal();
+    }
+  }
+
   // The visitor explicitly chose to draw their own slip on a shared page.
   if (location.hash === '#draw') {
     history.replaceState(null, '', location.pathname + location.search);

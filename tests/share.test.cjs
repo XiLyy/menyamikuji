@@ -72,3 +72,40 @@ test('All static pages expose the right image and slip without running scripts',
   }
   assert.equal(images.size, slips.length);
 });
+
+test('Home and every result use the Workers domain and exactly one canonical card', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  const [route] = config.routes;
+  assert.equal(config.routes.length, 1);
+  assert.equal(route.custom_domain, true);
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.assets.directory, './dist');
+  assert.equal(base, 'https://' + route.pattern + '/');
+  const home = read('index.html');
+  for (const slip of [null, ...slips]) {
+    const prefix = slip ? 'r/' + slip.id + '/' : '';
+    const page = slip ? read(prefix + 'index.html') : home;
+    const image = prefix + (slip ? 'card.jpg' : 'assets/ogp.jpg');
+    const metadata = {
+      'rel="canonical" href': base + prefix,
+      'property="og:url" content': base + prefix,
+      'property="og:image" content': base + image,
+      'property="og:image:type" content': 'image/jpeg',
+      'property="og:image:width" content': '1200',
+      'property="og:image:height" content': slip ? '600' : '630',
+      'name="twitter:card" content': 'summary_large_image',
+      'name="twitter:image" content': base + image,
+    };
+    for (const [attr, value] of Object.entries(metadata)) {
+      assert.equal(page.split(attr + '=').length, 2, prefix + attr);
+      assert.ok(page.includes(attr + '="' + value + '"'), prefix + attr);
+    }
+    assert.doesNotMatch(page, /github\.io/);
+    const alt = page.match(/property="og:image:alt" content="([^"]+)"/)[1];
+    assert.ok(page.includes('name="twitter:image:alt" content="' + alt + '"'));
+    assert.ok(alt.includes('めにゃみくじ'));
+    const bytes = fs.readFileSync(path.join(__dirname, '..', image));
+    assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    assert.ok(bytes.length < 5 * 1024 * 1024);
+  }
+});

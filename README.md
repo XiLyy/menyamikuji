@@ -1,10 +1,10 @@
 # めにゃみくじ
 
-**[おみくじを引く](https://xilyy.github.io/menyamikuji/)**
+**[おみくじを引く](https://menyamikuji.hamakawa-meina.love/)**
 
 [濵川明那さん](https://www.stardust.co.jp/talent/voiceactor/hamakawameina/)を応援する、非公式のファンおみくじです。ご本人や所属事務所とは関係ありません。
 
-[![桜の咲く神社でおみくじの筒を抱えた招き猫](assets/ogp.jpg)](https://xilyy.github.io/menyamikuji/)
+[![初日の出と紅白の梅を背景に、おみくじの筒を抱えた招き猫](assets/ogp.jpg)](https://menyamikuji.hamakawa-meina.love/)
 
 招き猫か「おみくじを引く」を押すと、全36種類の札から一枚が出ます。運勢、めにゃっこ運、ラッキーアイテム、ラッキーカラーに加えて、札ごとに違う「新春の開運お題」が楽しめます。文面はすべてこのおみくじのために書いたものです。
 
@@ -20,7 +20,7 @@
 - 「Xの投稿画面を開く」を押すと、文面とリンクがXに渡ります。ブラウザからは画像を自動添付できないため、「画像をコピー」でコピーしてXの投稿欄に貼り付けるか、「画像を保存」で保存した札を添付してください。
 - 札ごとに、リンクのプレビュー用に横長の画像も用意しています。プレビューが表示されるかどうかはXの仕様や設定によります。
 
-[第20番のリンク例](https://xilyy.github.io/menyamikuji/r/20/)を開くと、同じ札を見たり、「自分も引く」から新しく引いたりできます。リンクには札番号だけを使い、書き込んだ回答やおみくじ帳の内容は含めません。投稿にはXでの操作が必要です。
+[第20番のリンク例](https://menyamikuji.hamakawa-meina.love/r/20/)を開くと、同じ札を見たり、「自分も引く」から新しく引いたりできます。リンクには札番号だけを使い、書き込んだ回答やおみくじ帳の内容は含めません。投稿にはXでの操作が必要です。
 
 ## 遊び方
 
@@ -31,19 +31,38 @@
 
 おみくじ帳と音の設定は、利用中のブラウザに保存します。端末間の同期はありません。ブラウザのサイトデータを消すと記録も消えます。
 
-## GitHub Pages の更新
+## 以前のおみくじ帳を引き継ぐ
 
-[公開サイト](https://xilyy.github.io/menyamikuji/)は、`gh-pages` ブランチのルート（`/`）から配信しています。`main` に変更を保存しただけでは公開サイトに反映されません。
+以前使っていたブラウザで[旧トップページ](https://xilyy.github.io/menyamikuji/#book)を開くと、記録がある場合に「引き継いでおみくじ帳を開く」を選べます。新しいおみくじ帳にない札だけが加わります。旧ページの記録も残ります。
 
-札のページと画像は生成済みのものをリポジトリに含めています。手元で変更を確認して `main` にコミットしたら、次のコマンドで両方のブランチに反映できます。
+引き継ぎには札番号だけを使います。番号はブラウザ内でURLの末尾（`#` 以降）に一時的に入れ、読み込み時に取り除きます。サーバーへのリクエストやXの共有リンクには含めません。音の設定は新しいページで選び直せます。
+
+## Cloudflareで公開する
+
+[めにゃみくじ](https://menyamikuji.hamakawa-meina.love/) は、Cloudflare Workers の静的アセットとして配信しています。[wrangler.jsonc](wrangler.jsonc) で専用の Worker `menyamikuji` に `menyamikuji.hamakawa-meina.love` を割り当てています。
+
+Node.js 22 以降を使います。初回は `npx wrangler@4 login` で、このドメインを管理しているCloudflareアカウントにログインします。札を編集したときは、下の手順でリンク先とプレビュー画像を作り直してから検証します。
 
 ```sh
-git push origin main:main main:gh-pages
+node --test tests/*.test.cjs
+node tools/build-site.cjs
+npx wrangler@4 deploy --dry-run
 ```
 
-[Actions](https://github.com/XiLyy/menyamikuji/actions) で「pages build and deployment」が完了したら、公開サイトで抽選と画像保存を確認します。
+確認が済んだら、変更を `main` にコミットして次のコマンドを実行します。
 
-トップページの共有画像は `assets/ogp.jpg` です。公開先を変える場合は、`index.html` の `og:url`（末尾に `/` を含める）と `og:image` を変更し、次の手順で各札のページを作り直してください。
+```sh
+git push origin main
+npx wrangler@4 deploy
+```
+
+Wrangler は [tools/build-site.cjs](tools/build-site.cjs) を実行し、公開に必要なファイルだけを `dist/` に集めます。公開後はトップページで抽選し、[第20番](https://menyamikuji.hamakawa-meina.love/r/20/) と [トップページ用のOGP画像](https://menyamikuji.hamakawa-meina.love/assets/ogp.jpg) を開いて確認します。
+
+`gh-pages` ブランチは、以前のリンクを同じ札に転送し、旧トップページからおみくじ帳を引き継ぐために残しています。通常の更新先は `main` です。
+
+### リンクのプレビュー
+
+トップページの画像は `assets/ogp.jpg`（1200 × 630ピクセル）です。札の画像は `r/札番号/card.jpg`（1200 × 600ピクセル）です。ドメインを変えるときは `wrangler.jsonc` の `routes` と `index.html` の `canonical`、`og:url`、`og:image`、`twitter:image` を変更し、札のページを作り直します。
 
 ## 文面と絵柄の編集
 

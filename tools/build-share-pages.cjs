@@ -53,10 +53,7 @@ async function build() {
         const image = url + 'card.jpg';
         doc.querySelector('title').textContent = title;
         const head = doc.querySelector('head');
-        const canonical = document.createElement('link');
-        canonical.rel = 'canonical';
-        canonical.href = url;
-        head.append(canonical);
+        head.querySelector('link[rel="canonical"]').href = url;
         for (const [key, val] of Object.entries({
           'description': desc, 'og:title': title, 'og:description': desc, 'og:url': url,
           'og:image': image, 'og:image:type': 'image/jpeg', 'og:image:alt': alt,
@@ -65,10 +62,9 @@ async function build() {
           'twitter:image': image, 'twitter:image:alt': alt,
         })) {
           const attr = key.startsWith('og:') ? 'property' : 'name';
-          const meta = head.querySelector('meta[' + attr + '="' + key + '"]') || document.createElement('meta');
-          meta.setAttribute(attr, key);
+          const meta = head.querySelector('meta[' + attr + '="' + key + '"]');
+          if (!meta) throw new Error('Missing template metadata: ' + key);
           meta.content = val;
-          if (!meta.parentNode) head.append(meta);
         }
         for (const attr of ['src', 'srcset', 'href']) {
           for (const el of doc.querySelectorAll('[' + attr + ']')) {
@@ -78,7 +74,7 @@ async function build() {
             }
           }
         }
-        return '<!doctype html>\n' + doc.outerHTML.replace(/\n[ \t]*\n/g, '\n').replace(/[ \t]+\n/g, '\n') + '\n';
+        return '<!doctype html>\n' + doc.outerHTML.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n') + '\n';
       }, { slip, url });
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, 'index.html'), html);
