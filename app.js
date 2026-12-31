@@ -10,7 +10,8 @@
   let drawing = false;
   let noticeTimer;
   let saving = false;
-  let savedURL;
+  let savedCard;
+  const updateSharing = setupSharing(prepareCard);
 
   function read(key) {
     try { return localStorage.getItem(key); }
@@ -60,56 +61,10 @@
     });
   }
 
-  function tweetLink(lines, includeSite = false) {
-    const url = new URL('https://twitter.com/intent/tweet');
-    url.searchParams.set('text', lines.join('\n'));
-    // Never put a local path or a private preview URL in the post.
-    if (includeSite && location.hostname.endsWith('.github.io')) {
-      url.searchParams.set('url', new URL('.', location.href).href);
-    }
-    return url.href;
-  }
-
-  function shareLink(slip) {
-    return tweetLink([
-      '今日のめにゃみくじは【' + slip.rank + '】🐶💛',
-      'めにゃっこ運　' + slip.fan,
-      'ラッキーアイテム　' + slip.item,
-      'ラッキーカラー　' + slip.color,
-      '',
-      '#めにゃみくじ #濵川明那',
-    ], true);
-  }
-
-  function showAction({ action, rank }) {
-    $('topic').textContent = action.topic;
-    $('actionTag').textContent = action.tag;
-    $('ending').textContent = action.ending;
-    const link = $('answer');
-    link.hidden = !action.draft;
-    if (action.draft) {
-      // Leave the cursor after the prompt so the writer can continue in X.
-      link.href = tweetLink([
-        '#めにゃみくじ【' + rank + '】🐶💛',
-        action.tag,
-        '',
-        action.draft,
-      ]);
-    } else {
-      link.removeAttribute('href');
-    }
-  }
-
   function showResult(slip) {
     current = slip;
-    $('lotNumber').textContent = '第' + slip.id + '番';
-    $('rank').textContent = slip.rank;
-    $('rank').classList.toggle('long', slip.rank.length > 2);
-    $('charm').src = imagePath(slip.id);
-    for (const part of ['message', 'fan', 'item', 'color']) $(part).textContent = slip[part];
-    $('swatch').style.backgroundColor = slip.swatch;
-    showAction(slip);
-    $('share').href = shareLink(slip);
+    renderSlip(slip, imagePath(slip.id));
+    updateSharing(slip);
     $('welcome').hidden = true;
     $('result').hidden = false;
     $('home').hidden = false;
@@ -189,21 +144,36 @@
     }
   }
 
+  // Reuse one full-resolution PNG for saving, copying and file sharing.
+  async function prepareCard(slip) {
+    if (savedCard?.slip === slip) return savedCard;
+    const card = await makeFortuneCard(slip, $('name').querySelector('img').src, imagePath(slip.id));
+    if (slip !== current || savedCard?.slip === slip) {
+      URL.revokeObjectURL(card.url);
+      return slip === current ? savedCard : null;
+    }
+    if (savedCard) URL.revokeObjectURL(savedCard.url);
+    savedCard = {
+      ...card, slip,
+      filename: 'めにゃみくじ_第' + slip.id + '番_' + slip.rank + '.png',
+    };
+    return savedCard;
+  }
+
   async function save() {
     if (!current || saving || drawing) return;
     saving = true;
     $('save').setAttribute('aria-busy', 'true');
     const slip = current;
     try {
-      const blob = await makeFortuneCard(slip, $('name').querySelector('img').src, imagePath(slip.id));
-      if (savedURL) URL.revokeObjectURL(savedURL);
-      savedURL = URL.createObjectURL(blob);
+      const card = await prepareCard(slip);
+      if (!card || slip !== current) return;
       const link = $('downloadLink');
-      link.download = 'めにゃみくじ_第' + slip.id + '番_' + slip.rank + '.png';
-      link.href = savedURL;
+      link.download = card.filename;
+      link.href = card.url;
       if (matchMedia('(pointer: coarse)').matches) {
         // A long press also works in mobile browsers that ignore download.
-        $('savedCard').src = savedURL;
+        $('savedCard').src = card.preview;
         $('picture').showModal();
       } else {
         link.click();
@@ -264,6 +234,12 @@
       updateSound();
     }
   });
+
+  // The visitor explicitly chose to draw their own slip on a shared page.
+  if (location.hash === '#draw') {
+    history.replaceState(null, '', location.pathname + location.search);
+    draw();
+  }
 
   // Keep drifting petals off the message and use a fixed pattern across draws.
   [4, 11, 18, 25, 30, 36, 67, 71, 80, 85, 91, 96].forEach((left, n) => {

@@ -1,0 +1,16 @@
+/* Only applied while rendering the social preview at 1200 x 600. */
+.shared-page #site { height: 600px; justify-content: center; }
+.shared-page main { flex: none; }
+.shared-page #result { width: 1070px; --paper-width: 530px; padding: 0; }
+.shared-page .small-logo { width: 376px; margin: -22px 0 -4px; }
+.shared-page .again { display: none; }
+.shared-page .paper { padding: 33px 45px; font-size: 23px; gap: 16px 5%; }
+.shared-page .corners { inset: 13px; border-width: 2px; outline-width: 2px; outline-offset: 5px; }
+.shared-page .corners i { width: 25px; height: 25px; background-size: cover; }
+.shared-page .charm { width: 37%; }
+.shared-page #rank:not(.long) { font-size: 98px; }
+.shared-page #message { letter-spacing: 0; line-height: 1.65; }
+.shared-page #actionText { font-size: .92em; line-height: 1.65; }
+.shared-page .new-year { padding-top: .68em; }
+.shared-page #actionTitle { font-size: 1em; }
+.shared-page footer { font-size: 18px; padding: 14px 0 0; color: var(--ink); text-shadow: 0 0 6px white; }

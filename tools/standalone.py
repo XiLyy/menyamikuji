@@ -30,7 +30,7 @@ def bundle():
         p.stem: data_url(p.relative_to(ROOT).as_posix())
         for p in sorted((ROOT / "assets/charms").glob("[0-9]*.webp"))
     }
-    for filename in ["fortunes.js", "card.js", "app.js"]:
+    for filename in ["fortunes.js", "card.js", "share.js", "app.js"]:
         page = page.replace(f'  <script defer src="{filename}"></script>\n', "")
         js = (ROOT / filename).read_text(encoding="utf8")
         if filename == "app.js":

@@ -1,5 +1,19 @@
 'use strict';
 
+// Used on the interactive site and when generating the public result pages.
+function renderSlip(slip, imageURL) {
+  const $ = id => document.getElementById(id);
+  $('lotNumber').textContent = '第' + slip.id + '番';
+  $('rank').textContent = slip.rank;
+  $('rank').classList.toggle('long', slip.rank.length > 2);
+  $('charm').src = imageURL;
+  for (const part of ['message', 'fan', 'item', 'color']) $(part).textContent = slip[part];
+  $('swatch').style.backgroundColor = slip.swatch;
+  $('topic').textContent = slip.action.topic;
+  $('actionTag').textContent = slip.action.tag;
+  $('ending').textContent = slip.action.ending;
+}
+
 // Render at a fixed size so the saved card is independent of the viewport.
 async function makeFortuneCard(slip, titleURL, charmURL) {
   const bitmap = async (src) => {
@@ -138,7 +152,21 @@ async function makeFortuneCard(slip, titleURL, charmURL) {
     text(ending, 540, 1151, 35, ink);
   }
   text('濵川明那さんを応援する非公式ファンおみくじ', 540, 1297, 27, '#733623');
-  return new Promise((resolve, reject) => {
+  const blob = await new Promise((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png');
   });
+
+  const url = URL.createObjectURL(blob);
+  // Offline WebKit may allow blob downloads but block decoding blob URLs.
+  // In that case keep the download and display pixels directly from the canvas.
+  let preview = url;
+  if (navigator.onLine) {
+    const image = new Image();
+    image.src = url;
+    try { await image.decode(); }
+    catch { preview = canvas.toDataURL('image/png'); }
+  } else {
+    preview = canvas.toDataURL('image/png');
+  }
+  return { blob, url, preview };
 }

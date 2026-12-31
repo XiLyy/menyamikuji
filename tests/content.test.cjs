@@ -39,7 +39,7 @@ test('The fan fortune has the same heading on the slip, saved image and share te
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   assert.match(read('index.html'), /<dt>めにゃっこ運<\/dt>/);
   assert.match(read('card.js'), /text\('めにゃっこ運',/);
-  assert.match(read('app.js'), /'めにゃっこ運　' \+ slip\.fan/);
+  assert.match(read('share.js'), /'めにゃっこ運　' \+ slip\.fan/);
 });
 
 test('Each slip has its own two-line New Year prompt', () => {
